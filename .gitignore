@@ -1,0 +1,6 @@
+data/*.db
+!data/historial.csv
+data/motor.log
+.env
+.venv/
+__pycache__/

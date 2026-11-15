@@ -1,0 +1,37 @@
+{
+  "strategy": {
+    "or_minutes": 5,
+    "trigger": "close",
+    "direction": "both",
+    "entry_cutoff": "10:30",
+    "use_range_filter": false,
+    "min_range_atr_pct": 10.0,
+    "max_range_atr_pct": 60.0,
+    "use_volume_filter": false,
+    "volume_mult_pct": 100.0,
+    "trend_filter": "none",
+    "stop_mode": "opposite",
+    "stop_atr_mult": 2.0,
+    "rr": 2.0,
+    "use_trailing": false,
+    "trailing_r": 1.0,
+    "eod_flatten": "15:55",
+    "risk_per_trade": 2.0,
+    "fractional": true,
+    "commission_per_trade": 0.0,
+    "atr_days": 14,
+    "rvol_days": 20
+  },
+  "app": {
+    "tickers": [
+      "QQQ",
+      "SPY"
+    ],
+    "bar_minutes": 1,
+    "paper_trading": true,
+    "execute_orders": false,
+    "min_one_share": true,
+    "poll_seconds": 20,
+    "initial_capital": 1000.0
+  }
+}

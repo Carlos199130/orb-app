@@ -1,0 +1,76 @@
+name: ORB diario
+
+# Los horarios de GitHub van en UTC. Hay dos lanzamientos por tramo para cubrir el horario
+# de verano e invierno de Nueva York; el que no toca termina solo en segundos.
+on:
+  schedule:
+    - cron: "17 13 * * 1-5"   # mañana: 09:17 NY en verano
+    - cron: "17 14 * * 1-5"   # mañana: 09:17 NY en invierno
+    - cron: "43 19 * * 1-5"   # cierre: 15:43 NY en verano
+    - cron: "43 20 * * 1-5"   # cierre: 15:43 NY en invierno
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "demo = simular un día y enviar avisos de prueba"
+        default: demo
+        type: choice
+        options: [demo, manana, cierre]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: orb-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  orb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+      ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Elegir tramo
+        id: tramo
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "modo=${{ inputs.modo }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "17 13 * * 1-5" ] || [ "${{ github.event.schedule }}" = "17 14 * * 1-5" ]; then
+            echo "modo=manana" >> "$GITHUB_OUTPUT"
+          else
+            echo "modo=cierre" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Demo
+        if: steps.tramo.outputs.modo == 'demo'
+        run: python run_live.py --demo
+
+      - name: Tramo de mañana (rango, propuesta y entradas)
+        if: steps.tramo.outputs.modo == 'manana'
+        run: python run_live.py --start-window 09:00-10:15 --until 10:45
+
+      - name: Tramo de cierre (cierre, resumen e histórico)
+        if: steps.tramo.outputs.modo == 'cierre'
+        run: python run_live.py --eod
+
+      - name: Guardar histórico en el repositorio
+        if: steps.tramo.outputs.modo == 'cierre'
+        run: |
+          if [ -f data/historial.csv ] && [ -n "$(git status --porcelain data/historial.csv)" ]; then
+            git config user.name "orb-bot"
+            git config user.email "orb-bot@users.noreply.github.com"
+            git add data/historial.csv
+            git commit -m "Histórico ORB $(date -u +%F)"
+            git push
+          fi
