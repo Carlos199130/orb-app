@@ -1,0 +1,3 @@
+fecha,ticker,resultado,direccion,entrada_hora_ny,entrada,stop,objetivo,cantidad,salida_hora_ny,salida,motivo,pnl,r,or_max,or_min
+2026-12-03,QQQ,operación,long,09:36,665.63,663.42,670.05,0.905,10:31,670.05,Objetivo,4.0,2.0,665.5,663.42
+2026-12-03,SPY,operación,long,09:38,734.51,732.98,737.5701,1.3072,11:01,737.5701,Objetivo,4.0,2.0,734.37,732.98
